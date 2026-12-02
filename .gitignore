@@ -1,0 +1,19 @@
+
+# Java / Maven
+target/
+*.class
+
+# React / Node
+node_modules/
+dist/
+
+# IntelliJ
+.idea/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
