@@ -8,6 +8,7 @@ import com.docmind.docmind_backend.exception.DocumentProcessingException;
 import com.docmind.docmind_backend.exception.GlobalExceptionHandler;
 import com.docmind.docmind_backend.exception.ResourceNotFoundException;
 import com.docmind.docmind_backend.repositary.DocumentMetaDataRepo;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
@@ -35,7 +36,7 @@ public class DocumenMetaDataService {
     private final ModelMapper modelMapper;
 
 
-
+    @Transactional
     public DocumentResponseDto uploadAndProcess(MultipartFile file) {
      String fileName =  file.getOriginalFilename() != null ? file.getOriginalFilename():"document";
      String contentType =file.getContentType() != null ? file.getContentType() : "application/octal-stream";
@@ -102,9 +103,12 @@ public class DocumenMetaDataService {
     return modelMapper.map(data,DocumentMetaDataDto.class);
     }
 
+
+    @Transactional
     public void deleteDocument(UUID id) {
         DocumentMetaData data  =  documentMetaDataRepo.findById(id).orElseThrow(() ->
                 new ResourceNotFoundException("Document with given id not found"));
+        documentMetaDataRepo.delete(data);
 
         try {
             String deleteVectorSql = "DELETE FROM vector_store WHERE metadata ->>'documentId = ?";
