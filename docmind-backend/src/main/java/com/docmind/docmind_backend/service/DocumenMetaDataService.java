@@ -4,6 +4,7 @@ import com.docmind.docmind_backend.dto.DocumentMetaDataDto;
 import com.docmind.docmind_backend.dto.DocumentResponseDto;
 import com.docmind.docmind_backend.entity.DocumentMetaData;
 import com.docmind.docmind_backend.entity.DocumentStatus;
+import com.docmind.docmind_backend.entity.User;
 import com.docmind.docmind_backend.exception.DocumentProcessingException;
 import com.docmind.docmind_backend.exception.GlobalExceptionHandler;
 import com.docmind.docmind_backend.exception.ResourceNotFoundException;
@@ -16,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
@@ -37,7 +39,7 @@ public class DocumenMetaDataService {
 
 
     @Transactional
-    public DocumentResponseDto uploadAndProcess(MultipartFile file) {
+    public DocumentResponseDto uploadAndProcess(MultipartFile file, User user) {
      String fileName =  file.getOriginalFilename() != null ? file.getOriginalFilename():"document";
      String contentType =file.getContentType() != null ? file.getContentType() : "application/octal-stream";
 
@@ -47,7 +49,8 @@ public class DocumenMetaDataService {
                 .contentType(contentType)
                 .status(DocumentStatus.UPLOADING)
                 .fileSize(file.getSize())
-               .createdAt(LocalDateTime.now())
+                .createdAt(LocalDateTime.now())
+                .user(user)
                 .build();
 
               DocumentMetaData savedDocumentMetaData =  documentMetaDataRepo.save(documentMetaData);
@@ -71,22 +74,32 @@ public class DocumenMetaDataService {
                       .chunksCreated(chunksCreated)
                       .status(documentMetaData.getStatus())
                       .message("Document successfully processed and indexed")
+                      .userId(user.getId())
                       .build();
 
     }
 
 
-    public List<DocumentResponseDto> uploadMultipleDocuments(List<MultipartFile> files) {
+    public List<DocumentResponseDto> uploadMultipleDocuments(List<MultipartFile> files,User user) {
 
         List<DocumentResponseDto> responseDtos  = new ArrayList<>();
 
         for (MultipartFile file : files){
-            DocumentResponseDto result = this.uploadAndProcess(file);
+            DocumentResponseDto result = this.uploadAndProcess(file,user);
             responseDtos.add(result);
 
         }
 
         return responseDtos;
+    }
+
+
+    public List<DocumentMetaDataDto>getAllDocumentsByUser(User user){
+        List<DocumentMetaDataDto> documents  =documentMetaDataRepo.findByUserOrderByCreatedAtDesc(user);
+        return documents.stream()
+                .map(documentMetaData -> modelMapper.map(documentMetaData,DocumentMetaDataDto.class))
+                .toList();
+
     }
 
     public List<DocumentMetaDataDto> getAllDocuments() {

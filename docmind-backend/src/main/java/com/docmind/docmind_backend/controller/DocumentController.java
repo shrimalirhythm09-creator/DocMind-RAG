@@ -4,6 +4,7 @@ import com.docmind.docmind_backend.dto.ApiResponse;
 import com.docmind.docmind_backend.dto.DocumentMetaDataDto;
 import com.docmind.docmind_backend.dto.DocumentResponseDto;
 import com.docmind.docmind_backend.entity.DocumentMetaData;
+import com.docmind.docmind_backend.entity.User;
 import com.docmind.docmind_backend.service.DocumenMetaDataService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.models.annotations.OpenAPI30;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,10 +33,13 @@ public class DocumentController {
             description = "This api is used to upload and index document files."
     )
     public ResponseEntity<ApiResponse<DocumentResponseDto>>uploadDocument(
-            @RequestParam("file")MultipartFile file
+            @RequestParam("file")MultipartFile file,
+            Authentication authentication
             ){
 
-        DocumentResponseDto documentResponseDto = this.documenMetaDataService.uploadAndProcess(file);
+        User user = (User) authentication.getPrincipal();
+        
+        DocumentResponseDto documentResponseDto = this.documenMetaDataService.uploadAndProcess(file,user);
         return ResponseEntity.status(HttpStatus.CREATED)
                         .body(ApiResponse.<DocumentResponseDto>builder()
                         .success(true)
@@ -52,9 +57,12 @@ public class DocumentController {
     )
     public ResponseEntity<ApiResponse<List<DocumentResponseDto>>>uploadMultiple(
             @RequestParam("files")
-            List<MultipartFile>files
+            List<MultipartFile>files,
+            Authentication authentication
     ){
-        List<DocumentResponseDto>responseDtos = documenMetaDataService.uploadMultipleDocuments(files);
+        User user = (User) authentication.getPrincipal();
+
+        List<DocumentResponseDto>responseDtos = documenMetaDataService.uploadMultipleDocuments(files,user);
 
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -101,6 +109,25 @@ public class DocumentController {
                               .timestamp(LocalDateTime.now())
                               .build()
               );
+
+    }
+
+    @GetMapping("/user")
+    @Operation(summary = "List all the uploaded Documents and their indexing status of the logged in user")
+    public ResponseEntity<ApiResponse<List<DocumentMetaDataDto>>> getAllDocumentOfLoggedInUser(
+            Authentication  authentication
+    ){
+        User user = (User) authentication.getPrincipal();
+        List<DocumentMetaDataDto> documents =  documenMetaDataService.getAllDocumentsByUser(user);
+
+        return  ResponseEntity.ok(
+                ApiResponse.<List<DocumentMetaDataDto>>builder()
+                        .success(true)
+                        .message("All Document is here")
+                        .data(documents)
+                        .timestamp(LocalDateTime.now())
+                        .build()
+        );
 
     }
 
