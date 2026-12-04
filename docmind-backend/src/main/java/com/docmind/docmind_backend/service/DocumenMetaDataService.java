@@ -95,7 +95,7 @@ public class DocumenMetaDataService {
 
 
     public List<DocumentMetaDataDto>getAllDocumentsByUser(User user){
-        List<DocumentMetaDataDto> documents  =documentMetaDataRepo.findByUserOrderByCreatedAtDesc(user);
+        List<DocumentMetaData> documents  =documentMetaDataRepo.findByUserOrderByCreatedAtDesc(user);
         return documents.stream()
                 .map(documentMetaData -> modelMapper.map(documentMetaData,DocumentMetaDataDto.class))
                 .toList();

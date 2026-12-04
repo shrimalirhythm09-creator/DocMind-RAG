@@ -1,11 +1,13 @@
 package com.docmind.docmind_backend.controller;
 
 import com.docmind.docmind_backend.dto.*;
+import com.docmind.docmind_backend.entity.User;
 import com.docmind.docmind_backend.service.ragService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,9 +30,12 @@ public class ChatController {
 
     @PostMapping("/query")
     public ResponseEntity<ApiResponse<ChatResponseDto>> askQuestion(
-          @Valid @RequestBody ChatRequestDto requestDto
+          @Valid @RequestBody ChatRequestDto requestDto,
+          Authentication authentication
     ){
-    ChatResponseDto responseDto =  ragService.askQuestion(requestDto);
+
+        User user = (User) authentication.getPrincipal();
+        ChatResponseDto responseDto =  ragService.askQuestion(requestDto,user);
       return ResponseEntity.ok(
               ApiResponse.<ChatResponseDto>
                       builder()
@@ -44,14 +49,19 @@ public class ChatController {
 
     @PostMapping("/{stream}")
     public Flux<String> streamQuestion(
-            @RequestBody ChatRequestDto requestDto
+            @RequestBody ChatRequestDto requestDto,
+            Authentication authentication
     ){
-        return ragService.streamQuestionAnswer(requestDto);
+        User user = (User) authentication.getPrincipal();
+        return ragService.streamQuestionAnswer(requestDto,user);
     }
 
     @PostMapping("/search/similarity")
-    public ResponseEntity<ApiResponse<SearchResultDto>> searchSimilar(@RequestBody SearchRequestDto requestDto){
-        SearchResultDto resultDto = ragService.searchSimilarChunk(requestDto);
+    public ResponseEntity<ApiResponse<SearchResultDto>> searchSimilar(
+            @RequestBody SearchRequestDto requestDto,
+            Authentication authentication){
+        User user = (User) authentication.getPrincipal();
+        SearchResultDto resultDto = ragService.searchSimilarChunk(requestDto,user);
         return ResponseEntity.ok(
                 ApiResponse.<SearchResultDto>
                                 builder()

@@ -2,6 +2,7 @@ package com.docmind.docmind_backend.service;
 
 import com.docmind.docmind_backend.config.AppProperties;
 import com.docmind.docmind_backend.dto.*;
+import com.docmind.docmind_backend.entity.User;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -10,6 +11,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -30,13 +32,14 @@ public class ragService {
     private final ChatClient chatClient;
 
 
-    public Flux<String> streamQuestionAnswer(ChatRequestDto requestDto){
+    public Flux<String> streamQuestionAnswer(ChatRequestDto requestDto,User user){
         logger.info("Streaming query : {}",requestDto.getQuestion());
         List<Document> relevantDocuments = retriveRelevantDocument(
                 requestDto.getQuestion(),
                 requestDto.getTopK(),
                 requestDto.getMinSimilarity(),
-                requestDto.getDocumentId()
+                requestDto.getDocumentId(),
+                 user
 
         );
 
@@ -50,13 +53,14 @@ public class ragService {
 
     }
 
-    public SearchResultDto searchSimilarChunk(SearchRequestDto request){
+    public SearchResultDto searchSimilarChunk(SearchRequestDto request,User user){
 
     List<Document> matchedDocs =  retriveRelevantDocument(
                 request.getQuery(),
                 request.getTopk(),
                 request.getSimilarityScore(),
-                request.getDocumentId()
+                request.getDocumentId(),
+                 user
         );
 
       List<CitationDto> citations =  matchedDocs.stream()
@@ -72,14 +76,16 @@ public class ragService {
 
     }
 
-    public ChatResponseDto askQuestion(ChatRequestDto request){
+    public ChatResponseDto askQuestion(ChatRequestDto request, User user){
 
         long StartTime = System.currentTimeMillis();
        List<Document> similarDocument =  this.retriveRelevantDocument(
                 request.getQuestion(),
                 request.getTopK(),
                 request.getMinSimilarity(),
-                request.getDocumentId()
+                request.getDocumentId(),
+                  user
+
                 );
 
       List<CitationDto> citationDtos =  similarDocument.stream()
@@ -205,7 +211,7 @@ public class ragService {
 
 
     private List<Document> retriveRelevantDocument(@NotBlank(message = "Query cannot be empty")
-                                                   String query, Integer topk, Double similarityScore, UUID documentId) {
+                                                   String query, Integer topk, Double similarityScore, UUID documentId,User user) {
 
         int effectiveTopk = (topk!=null && topk>0) ? topk : appProperties.getRag().getTopk();
 
@@ -222,12 +228,25 @@ public class ragService {
             searchRequestbuilder.similarityThreshold(effectiveSimilarity);
         }
 
+        FilterExpressionBuilder b = new FilterExpressionBuilder();
+        Filter.Expression expression;
+
         if (documentId!=null){
-            FilterExpressionBuilder b = new FilterExpressionBuilder();
-            searchRequestbuilder.filterExpression(b.eq("documentId",documentId.toString()).build());
+            expression =
+                    b.and(
+                            b.eq("userId",user.getId().toString()),
+                            b.eq("documentId",documentId.toString())
+                    ).build();
+        }else{
+
+            expression = b.eq("userId",user.getId().toString()).build();
+
         }
+
+        searchRequestbuilder.filterExpression(expression);
+
         try {
-            List<Document>  documents = vectorStore.similaritySearch(SearchRequest.builder().build());
+            List<Document>  documents = vectorStore.similaritySearch(searchRequestbuilder.build());
             return documents;
         } catch (Exception e) {
             logger.error("Similarity search failed for query : {}",query,e);

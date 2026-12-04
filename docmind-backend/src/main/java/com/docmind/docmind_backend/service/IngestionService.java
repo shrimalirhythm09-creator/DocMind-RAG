@@ -58,7 +58,7 @@ public class IngestionService {
            enrichedMetaData.put("fileName",metaData.getFileName());
            enrichedMetaData.put("contentType",metaData.getContentType());
            enrichedMetaData.put("chunkIndex",i);
-           enrichedMetaData.put("userId",metaData.getUser().getId());
+           enrichedMetaData.put("userId",metaData.getUser().getId().toString());
 
            Object pageNumber = chunk.getMetadata().get("page_number");
            if (pageNumber==null){

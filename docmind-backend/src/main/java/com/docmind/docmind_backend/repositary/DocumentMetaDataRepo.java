@@ -16,7 +16,7 @@ public interface DocumentMetaDataRepo extends JpaRepository<DocumentMetaData, UU
    List<DocumentMetaData>findByStatus(DocumentStatus status);
     List<DocumentMetaData> findAllByOrderByCreatedAtDesc();
 
-    List<DocumentMetaDataDto> findByUserOrderByCreatedAtDesc(User user);
+    List<DocumentMetaData> findByUserOrderByCreatedAtDesc(User user);
 
     Optional<DocumentMetaData> findByIdAndUser(UUID id,User user);
 }
