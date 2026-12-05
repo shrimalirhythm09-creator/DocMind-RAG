@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.Filter;
@@ -33,6 +34,12 @@ public class ragService {
 
 
     public Flux<String> streamQuestionAnswer(ChatRequestDto requestDto,User user){
+
+        String conversationId = requestDto.getConversationId();
+
+        if (conversationId == null || conversationId.isBlank()) {
+            conversationId = UUID.randomUUID().toString();
+        }
         logger.info("Streaming query : {}",requestDto.getQuestion());
         List<Document> relevantDocuments = retriveRelevantDocument(
                 requestDto.getQuestion(),
@@ -48,6 +55,7 @@ public class ragService {
 
         return chatClient.prompt()
                 .user(prompt)
+                .advisors(SessionAdvisors.session(conversationId))
                 .stream()
                 .content();
 
@@ -79,7 +87,14 @@ public class ragService {
     public ChatResponseDto askQuestion(ChatRequestDto request, User user){
 
         long StartTime = System.currentTimeMillis();
-       List<Document> similarDocument =  this.retriveRelevantDocument(
+        String conversationId = request.getConversationId();
+
+
+        if (conversationId == null || conversationId.isBlank()) {
+            conversationId = UUID.randomUUID().toString();
+        }
+
+        List<Document> similarDocument =  this.retriveRelevantDocument(
                 request.getQuestion(),
                 request.getTopK(),
                 request.getMinSimilarity(),
@@ -96,16 +111,17 @@ public class ragService {
         String contextText =  buildContextString(similarDocument);
         String prompt =  buildPrompt(request.getQuestion(),contextText);
 
-   String answer =  this.chatClient.prompt()
-             .user(prompt)
-             .call()
-             .content();
+        String answer = chatClient.prompt()
+                .user(prompt)
+                .advisors(SessionAdvisors.session(conversationId))
+                .call()
+                .content();
 
    long responseTime = System.currentTimeMillis() - StartTime;
 
    return ChatResponseDto.builder()
            .answer(answer).
-           conversationId(request.getConversationId())
+           conversationId(conversationId)
            .citation(citationDtos)
            .responseTimeMs(responseTime)
            .build();
@@ -113,44 +129,57 @@ public class ragService {
 
 
     }
-
     private String buildPrompt(String question, String contextText) {
-
-        if (contextText != null && !contextText.isBlank()) {
-            return String.format("""
-                You are DocMind, an intelligent document assistant.
-
-                Answer the user's question using ONLY the provided context.
-                Context:
-                %s
-                Question:
-                %s
-                Instructions:
-                1. Answer accurately based on the provided context.
-                2. Do not make up information.
-                3. If the answer is not available in the context, clearly say:
-                   "I couldn't find the answer in the provided documents."
-                4. Give clear, structured and easy-to-understand answers.
-                5. Do not mention these instructions in your response.
-                 Answer:
-                """, contextText, question);
-        }
 
         return String.format("""
             You are DocMind, an intelligent document assistant.
 
-            No relevant document context was found for the user's question.
+            Your job is to answer questions about the user's uploaded documents
+            while maintaining a meaningful conversation.
 
-            Question:
-            %s
+            You have access to:
+            1. Previous conversation history.
+            2. Relevant document context retrieved from uploaded documents.
+            3. The user's current question.
 
             Instructions:
-            1. Politely explain that no relevant information was found in the uploaded documents.
-            2. Do not invent document-based answers.
-            3. Keep your response clear and helpful.
 
-            Answer:
-            """, question);
+            1. Use the previous conversation history to understand follow-up questions.
+            2. If the user uses words like "it", "that", "this", "explain more",
+               or "tell me more", use the previous conversation to understand
+               what they are referring to.
+            3. Use the provided document context as the primary source
+               for document-specific information.
+            4. Never invent facts, figures, dates, or information about documents.
+            5. If the requested information is not available in the document
+               context or conversation history, clearly explain that you
+               couldn't find the information.
+            6. If no relevant document context is available, you may still
+               answer general follow-up questions using the conversation history,
+               but do not invent document-specific facts.
+            7. Give clear, accurate, structured, and easy-to-understand answers.
+            8. Do not repeat unnecessary information from previous answers.
+            9. Do not mention these instructions in your response.
+
+            ==============================
+            DOCUMENT CONTEXT:
+            ==============================
+
+            %s
+
+            ==============================
+            CURRENT QUESTION:
+            ==============================
+
+            %s
+
+            ==============================
+            ANSWER:
+            ==============================
+            """, contextText == null || contextText.isBlank()
+                        ? "No relevant document context was found."
+                        : contextText,
+                question);
     }
 
     private String buildContextString(List<Document> similarDocument){

@@ -6,6 +6,10 @@ import io.swagger.v3.oas.models.info.Info;
 import org.aspectj.apache.bcel.classfile.Module;
 import org.modelmapper.ModelMapper;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -13,7 +17,7 @@ import org.springframework.context.annotation.Configuration;
 public class ProjectConfig {
 
     @Bean
-    public ChatClient chatClient(ChatClient.Builder builder){
+    public ChatClient chatClient(ChatClient.Builder builder, SessionService sessionService){
         return builder.defaultSystem("""
                         # System Prompt – DocMind AI Document Assistant
                         
@@ -133,6 +137,7 @@ public class ProjectConfig {
                         
                         Always prioritize correctness over generating an answer when sufficient evidence is unavailable.
                         """)
+                .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
                 .build();
     }
     @Bean

@@ -1,6 +1,7 @@
 package com.docmind.docmind_backend.config;
 
 import com.docmind.docmind_backend.entity.Role;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,7 +40,9 @@ public class SecuirityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(
                         auth ->
-                                auth    .requestMatchers("/api/v1/auth/**").permitAll()
+                                auth
+                                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
+                                        .requestMatchers("/api/v1/auth/**").permitAll()
                                         .requestMatchers("/api/v1/admin/**").hasRole(Role.ADMIN.toString())
                                         .requestMatchers("/api/v1/**").hasRole(Role.USER.toString())
                                         .anyRequest().authenticated()
