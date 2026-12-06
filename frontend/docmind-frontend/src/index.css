@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #6366f1;
-  --color-primary-dark: #4f46e5;
-  --color-primary-light: #818cf8;
-  --color-surface: #0f172a;
-  --color-surface-2: #111827;
-  --color-surface-3: #1e293b;
-  --color-border: #1e293b;
-  --color-text: #f1f5f9;
-  --color-text-muted: #94a3b8;
-  --color-accent: #06b6d4;
-  --color-success: #22c55e;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
+  --color-primary: #7563d8;
+  --color-primary-dark: #6250c4;
+  --color-primary-light: #9587e8;
+  --color-surface: #ffffff;
+  --color-surface-2: #f8f9fc;
+  --color-surface-3: #f0f1f7;
+  --color-border: #e5e7ef;
+  --color-text: #25263a;
+  --color-text-muted: #74788d;
+  --color-accent: #647ee8;
+  --color-success: #16a36a;
+  --color-warning: #d99520;
+  --color-error: #dc525c;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background-color: #0f172a;
-  color: #f1f5f9;
+  background-color: #ffffff;
+  color: #25263a;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -30,8 +30,8 @@ body {
 /* ─── Scrollbars ─── */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: #475569; }
+::-webkit-scrollbar-thumb { background: #d5d8e4; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #b7bbcd; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -71,7 +71,7 @@ body {
 .typing-dot {
   width: 6px;
   height: 6px;
-  background: #6366f1;
+  background: #7563d8;
   border-radius: 50%;
   display: inline-block;
   animation: bounce 1.4s infinite ease-in-out;
@@ -94,7 +94,7 @@ body {
   display: inline-block;
   width: 2px;
   height: 1em;
-  background: #6366f1;
+  background: #7563d8;
   margin-left: 2px;
   vertical-align: text-bottom;
   border-radius: 1px;
@@ -103,41 +103,41 @@ body {
 
 /* ─── Shimmer skeleton ─── */
 .shimmer {
-  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background: linear-gradient(90deg, #f0f1f7 25%, #e5e7ef 50%, #f0f1f7 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
 
 /* ─── Glass card ─── */
 .glass {
-  background: rgba(30, 41, 59, 0.55);
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(51, 65, 85, 0.5);
+  border: 1px solid rgba(229, 231, 239, 0.9);
 }
 
 /* ─── Prose (markdown in chat) ─── */
 .prose { max-width: none; }
 .prose p  { margin-bottom: 0.6rem; line-height: 1.65; }
-.prose h1 { font-size: 1.2rem; font-weight: 700; color: #f1f5f9; margin: 0.75rem 0 0.35rem; }
-.prose h2 { font-size: 1.05rem; font-weight: 600; color: #f1f5f9; margin: 0.65rem 0 0.3rem; }
-.prose h3 { font-size: 0.95rem; font-weight: 600; color: #e2e8f0; margin: 0.55rem 0 0.25rem; }
+.prose h1 { font-size: 1.2rem; font-weight: 700; color: #25263a; margin: 0.75rem 0 0.35rem; }
+.prose h2 { font-size: 1.05rem; font-weight: 600; color: #25263a; margin: 0.65rem 0 0.3rem; }
+.prose h3 { font-size: 0.95rem; font-weight: 600; color: #41445b; margin: 0.55rem 0 0.25rem; }
 .prose ul  { list-style-type: disc;    padding-left: 1.35rem; margin-bottom: 0.6rem; }
 .prose ol  { list-style-type: decimal; padding-left: 1.35rem; margin-bottom: 0.6rem; }
 .prose li  { margin-bottom: 0.2rem; }
-.prose strong { color: #f1f5f9; font-weight: 600; }
-.prose em     { color: #cbd5e1; }
+.prose strong { color: #25263a; font-weight: 600; }
+.prose em     { color: #647084; }
 .prose code {
-  background: #0f172a;
-  color: #a78bfa;
+  background: #f3f1ff;
+  color: #6954c5;
   padding: 0.15rem 0.4rem;
   border-radius: 0.3rem;
   font-size: 0.83em;
   font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-  border: 1px solid #1e293b;
+  border: 1px solid #e5e0ff;
 }
 .prose pre {
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: #f7f8fc;
+  border: 1px solid #e5e7ef;
   border-radius: 0.6rem;
   padding: 0.9rem 1rem;
   overflow-x: auto;
@@ -147,47 +147,47 @@ body {
   background: none;
   border: none;
   padding: 0;
-  color: #e2e8f0;
+  color: #41445b;
 }
 .prose blockquote {
-  border-left: 3px solid #6366f1;
+  border-left: 3px solid #7563d8;
   padding-left: 0.8rem;
-  color: #94a3b8;
+  color: #74788d;
   margin: 0.6rem 0;
   font-style: italic;
 }
-.prose hr { border-color: #334155; margin: 0.75rem 0; }
-.prose a  { color: #818cf8; text-decoration: underline; text-underline-offset: 2px; }
+.prose hr { border-color: #e5e7ef; margin: 0.75rem 0; }
+.prose a  { color: #6250c4; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ─── Range input track ─── */
 input[type=range] { cursor: pointer; }
 input[type=range]::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
-  background: #334155;
+  background: #e5e7ef;
 }
 input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #6366f1;
+  background: #7563d8;
   margin-top: -5px;
-  box-shadow: 0 0 0 2px #0f172a, 0 0 0 3px #6366f1;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #7563d8;
   transition: box-shadow 0.15s;
 }
 input[type=range]:hover::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #6366f1;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #7563d8;
 }
 
 /* ─── Prism Syntax Highlighting ─── */
-.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #64748b; font-style: italic; }
-.token.punctuation { color: #94a3b8; }
-.token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol, .token.deleted { color: #f43f5e; }
-.token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted { color: #34d399; }
-.token.operator, .token.entity, .token.url, .language-css .token.string, .style .token.string { color: #38bdf8; }
-.token.atrule, .token.attr-value, .token.keyword { color: #818cf8; font-weight: 500; }
-.token.function, .token.class-name { color: #f59e0b; }
-.token.regex, .token.important, .token.variable { color: #fb923c; }
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #8b93a5; font-style: italic; }
+.token.punctuation { color: #74788d; }
+.token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol, .token.deleted { color: #d94862; }
+.token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted { color: #16865b; }
+.token.operator, .token.entity, .token.url, .language-css .token.string, .style .token.string { color: #168ca8; }
+.token.atrule, .token.attr-value, .token.keyword { color: #6954c5; font-weight: 500; }
+.token.function, .token.class-name { color: #b7791f; }
+.token.regex, .token.important, .token.variable { color: #d97736; }
 .token.important, .token.bold { font-weight: bold; }
 .token.italic { font-style: italic; }

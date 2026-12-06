@@ -30,8 +30,8 @@ const Dashboard: React.FC = () => {
   }, [token, user, fetchDocuments, loadChats]);
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-[#0f172a]">
-      <Navbar onUploadClick={() => setIsUploadOpen(true)} />
+      <div className="flex flex-col h-screen overflow-hidden bg-[#f8f9fc]">
+          <Navbar onUploadClick={() => setIsUploadOpen(true)} />
 
       <div className="flex flex-1 overflow-hidden">
         <Sidebar onUploadClick={() => setIsUploadOpen(true)} />
@@ -65,24 +65,24 @@ const App: React.FC = () => {
         </Route>
       </Routes>
 
-      <Toaster
-        position="bottom-right"
-        toastOptions={{
-          style: {
-            background: '#1e293b',
-            color: '#f1f5f9',
-            border: '1px solid #334155',
-            borderRadius: '12px',
-            fontSize: '14px',
-          },
-          success: {
-            iconTheme: { primary: '#22c55e', secondary: '#1e293b' },
-          },
-          error: {
-            iconTheme: { primary: '#ef4444', secondary: '#1e293b' },
-          },
-        }}
-      />
+          <Toaster
+              position="bottom-right"
+              toastOptions={{
+                  style: {
+                      background: '#ffffff',
+                      color: '#25263a',
+                      border: '1px solid #e5e7ef',
+                      borderRadius: '12px',
+                      fontSize: '14px',
+                  },
+                  success: {
+                      iconTheme: { primary: '#16a34a', secondary: '#ffffff' },
+                  },
+                  error: {
+                      iconTheme: { primary: '#dc2626', secondary: '#ffffff' },
+                  },
+              }}
+          />
     </BrowserRouter>
   </ErrorBoundary>
   );
